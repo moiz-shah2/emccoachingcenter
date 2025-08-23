@@ -1,8 +1,8 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { Mail, Linkedin, Phone, Star, ChevronDown, ChevronUp } from "lucide-react";
-import { useState } from "react";
+import { useState, useCallback } from "react";
 
 const container = {
   hidden: { opacity: 0 },
@@ -26,8 +26,7 @@ const teachers = [
   {
     name: "Sir Tariq",
     role: "Mathematics Expert",
-    desc:
-      "10+ years of experience in teaching Mathematics. Passionate about problem solving and student growth.",
+    desc: "10+ years of experience in teaching Mathematics. Passionate about problem solving and student growth.",
     email: "tariq@example.com",
     linkedin: "https://linkedin.com",
     phone: "+123456789",
@@ -35,8 +34,7 @@ const teachers = [
   {
     name: "Miss Fatima Ali",
     role: "Science Instructor",
-    desc:
-      "Specialist in Physics, Chemistry & Biology. Focused on making concepts crystal clear for students.",
+    desc: "Specialist in Physics, Chemistry & Biology. Focused on making concepts crystal clear for students.",
     email: "fatima@example.com",
     linkedin: "https://linkedin.com",
     phone: "+123456789",
@@ -44,37 +42,31 @@ const teachers = [
   {
     name: "Sir Umer",
     role: "English Teacher",
-    desc:
-      "Experienced in English literature & grammar. Helps students master writing and communication skills.",
+    desc: "Experienced in English literature & grammar. Helps students master writing and communication skills.",
     email: "umer@example.com",
     linkedin: "https://linkedin.com",
     phone: "+123456789",
   },
 ];
 
-// Sample testimonials
 const testimonials = [
   {
     name: "Ayesha Khan",
-    feedback:
-      "EMC Coaching Centre transformed my approach to learning. The teachers are supportive and knowledgeable!",
+    feedback: "EMC Coaching Centre transformed my approach to learning. The teachers are supportive and knowledgeable!",
     rating: 5,
   },
   {
     name: "Ali Raza",
-    feedback:
-      "The interactive classes and personalized attention helped me improve my grades significantly.",
+    feedback: "The interactive classes and personalized attention helped me improve my grades significantly.",
     rating: 4,
   },
   {
     name: "Sara Ahmed",
-    feedback:
-      "A great environment for students. The faculty really cares about your progress.",
+    feedback: "A great environment for students. The faculty really cares about your progress.",
     rating: 5,
   },
 ];
 
-// FAQ Data
 const faqs = [
   {
     question: "What courses does EMC Coaching Centre offer?",
@@ -94,38 +86,151 @@ const faqs = [
   },
 ];
 
+// Added Core Values / Teaching Philosophy section content
+const coreValues = [
+  {
+    title: "Integrity",
+    desc: "We believe in honesty and transparency in all interactions.",
+  },
+  {
+    title: "Innovation",
+    desc: "Encouraging creative problem-solving and modern teaching methods.",
+  },
+  {
+    title: "Student-Centered",
+    desc: "Focusing on individual student needs to foster growth and confidence.",
+  },
+  {
+    title: "Excellence",
+    desc: "Committed to delivering the highest quality education and support.",
+  },
+];
+
+// Added Student Success Stories (Case Studies)
+const successStories = [
+  {
+    name: "Hassan Ali",
+    course: "Mathematics Advanced",
+    result: "Achieved A+ grade after 6 months of personalized coaching.",
+    story: "Struggled with calculus initially, but with targeted sessions and practice, Hassan improved his understanding and exam confidence drastically.",
+  },
+  {
+    name: "Zainab Noor",
+    course: "Science Integrated",
+    result: "Won 1st place in regional science quiz competition.",
+    story: "Zainab’s passion for science was nurtured through interactive experiments and detailed concept discussions.",
+  },
+  {
+    name: "Raza Ahmed",
+    course: "English Language Mastery",
+    result: "Increased TOEFL score by 25 points.",
+    story: "Focused writing workshops and speaking practice helped Raza overcome his hesitation and excel.",
+  },
+];
+
+// Newsletter Signup Component
+function NewsletterSignup() {
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!email || !/\S+@\S+\.\S+/.test(email)) {
+      setErrorMessage("Please enter a valid email address.");
+      return;
+    }
+
+    setStatus("loading");
+    setErrorMessage("");
+
+    try {
+      // Simulate newsletter signup API call
+      await new Promise((res) => setTimeout(res, 1500));
+      setStatus("success");
+      setEmail("");
+    } catch {
+      setStatus("error");
+      setErrorMessage("Something went wrong. Please try again later.");
+    }
+  };
+
+  return (
+    <motion.section
+      className="py-16 bg-gradient-to-r from-blue-600 to-cyan-500 text-white rounded-3xl max-w-3xl mx-auto px-6 shadow-xl"
+      initial={{ opacity: 0, y: 40 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      aria-label="Newsletter Signup"
+    >
+      <h2 className="text-3xl font-extrabold mb-6 text-center">Subscribe to Our Newsletter</h2>
+      <p className="mb-8 text-center max-w-xl mx-auto text-cyan-100">
+        Stay updated with latest courses, success stories, and coaching tips delivered straight to your inbox.
+      </p>
+      <form onSubmit={handleSubmit} className="flex max-w-md mx-auto gap-4" noValidate>
+        <label htmlFor="newsletter-email" className="sr-only">
+          Email address
+        </label>
+        <input
+          id="newsletter-email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="Enter your email"
+          className="flex-grow px-4 py-3 rounded-xl text-gray-900 focus:outline-none focus:ring-4 focus:ring-cyan-300"
+          aria-invalid={!!errorMessage}
+          aria-describedby={errorMessage ? "email-error" : undefined}
+        />
+        <button
+          type="submit"
+          disabled={status === "loading"}
+          className="bg-white text-blue-600 font-semibold px-6 py-3 rounded-xl hover:bg-cyan-100 transition disabled:opacity-60 disabled:cursor-not-allowed"
+          aria-label="Subscribe to newsletter"
+        >
+          {status === "loading" ? "Submitting..." : "Subscribe"}
+        </button>
+      </form>
+      {errorMessage && (
+        <p id="email-error" className="mt-3 text-red-400 text-center" role="alert">
+          {errorMessage}
+        </p>
+      )}
+      {status === "success" && (
+        <p className="mt-3 text-green-400 text-center" role="alert">
+          Thank you for subscribing!
+        </p>
+      )}
+    </motion.section>
+  );
+}
+
 export default function About() {
-  // For simple testimonial slider
   const [currentTestimonial, setCurrentTestimonial] = useState(0);
+  const [openFAQIndex, setOpenFAQIndex] = useState<number | null>(null);
 
-  // FAQ toggle state
-  const [openFAQIndex, setOpenFAQIndex] = useState<number | null>(null); // Explicitly typing as number or null
-
-  function nextTestimonial() {
-    setCurrentTestimonial((prev) => (prev + 1) % testimonials.length);
-  }
-  function prevTestimonial() {
-    setCurrentTestimonial((prev) => (prev - 1 + testimonials.length) % testimonials.length);
-  }
-
-  function toggleFAQ(index: number) {
-    setOpenFAQIndex(openFAQIndex === index ? null : index);
-  }
+  const nextTestimonial = useCallback(() => setCurrentTestimonial((prev) => (prev + 1) % testimonials.length), []);
+  const prevTestimonial = useCallback(() => setCurrentTestimonial((prev) => (prev - 1 + testimonials.length) % testimonials.length), []);
+  const toggleFAQ = useCallback((index: number) => setOpenFAQIndex((prev) => (prev === index ? null : index)), []);
 
   return (
     <>
       {/* About Section */}
-      <section className="relative bg-gradient-to-b from-blue-100 via-indigo-300 to-cyan-400 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 pt-24 pb-20 px-6 overflow-hidden">
-        {/* Decorative shapes */}
+      <section
+        className="relative bg-gradient-to-b from-blue-100 via-indigo-300 to-cyan-400 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 pt-24 pb-20 px-6 overflow-hidden"
+        aria-label="About EMC Coaching Centre"
+      >
         <div className="absolute top-10 left-10 w-48 h-48 bg-blue-200 rounded-full opacity-20 -z-10"></div>
         <div className="absolute bottom-20 right-10 w-72 h-72 bg-cyan-300 rounded-full opacity-15 -z-10"></div>
 
         <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-14 items-center">
-          {/* Left - Logo */}
           <motion.div
             className="relative w-full h-80 md:h-[28rem] rounded-3xl overflow-hidden shadow-2xl bg-white flex items-center justify-center p-8 cursor-pointer"
             whileHover={{ scale: 1.07, boxShadow: "0 25px 40px rgba(59, 130, 246, 0.5)" }}
             transition={{ type: "spring", stiffness: 280 }}
+            tabIndex={0}
+            role="img"
+            aria-label="EMC Coaching Centre Logo"
           >
             <img
               src="/logo.png"
@@ -136,7 +241,6 @@ export default function About() {
             />
           </motion.div>
 
-          {/* Right - Text */}
           <motion.div
             className="space-y-6 text-gray-800"
             initial={{ opacity: 0, x: 60 }}
@@ -178,8 +282,8 @@ export default function About() {
         </div>
       </section>
 
-      {/* Mission & Vision Section with cards and hover animation */}
-      <section className="py-20 bg-white dark:bg-gray-900">
+      {/* Mission & Vision Section */}
+      <section className="py-20 bg-white dark:bg-gray-900" aria-label="Our Mission and Vision">
         <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-14 items-center">
           {[
             {
@@ -193,7 +297,7 @@ export default function About() {
                 contribute positively to society through education.`,
             },
           ].map(({ title, text }) => (
-            <motion.div
+            <motion.article
               key={title}
               initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -201,22 +305,74 @@ export default function About() {
               viewport={{ once: true }}
               className="bg-white dark:bg-gray-800 p-10 rounded-3xl shadow-lg hover:shadow-2xl transition-shadow cursor-pointer"
               whileHover={{ scale: 1.05, boxShadow: "0 20px 30px rgba(59, 130, 246, 0.3)" }}
+              tabIndex={0}
+              aria-labelledby={`${title.replace(/\s+/g, "-").toLowerCase()}-title`}
             >
-              <h3 className="text-3xl font-bold text-blue-700 dark:text-cyan-400 mb-4">{title}</h3>
+              <h3
+                id={`${title.replace(/\s+/g, "-").toLowerCase()}-title`}
+                className="text-3xl font-bold text-blue-700 dark:text-cyan-400 mb-4"
+              >
+                {title}
+              </h3>
               <p className="text-gray-700 dark:text-gray-300 leading-relaxed">{text}</p>
-            </motion.div>
+            </motion.article>
           ))}
         </div>
       </section>
 
-      {/* Team Section */}
-      <section className="py-20 bg-gradient-to-b from-blue-50 to-white">
-        <div className="max-w-7xl mx-auto text-center px-6">
-          <h2 className="text-4xl font-extrabold text-gray-900 mb-16 tracking-tight relative inline-block">
-            Meet Our{" "}
-            <span className="bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">
-              Expert Teachers
-            </span>
+      {/* Core Values / Teaching Philosophy Section */}
+      <section
+        className="py-20 bg-gradient-to-r from-cyan-50 to-blue-50 dark:from-gray-900 dark:to-gray-800"
+        aria-label="Core Values and Teaching Philosophy"
+      >
+        <div className="max-w-7xl mx-auto px-6 text-center">
+          <h2 className="text-4xl font-extrabold text-gray-900 dark:text-white mb-12 tracking-tight relative inline-block">
+            Our Core Values & Teaching Philosophy
+            <motion.span
+              layoutId="underline"
+              className="block h-1 w-full rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 absolute -bottom-1 left-0"
+              initial={{ width: 0 }}
+              animate={{ width: "100%" }}
+              transition={{ duration: 0.7, delay: 0.3 }}
+            />
+          </h2>
+          <motion.div
+            className="grid gap-12 md:grid-cols-4 text-left max-w-5xl mx-auto"
+            variants={container}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true }}
+          >
+            {coreValues.map(({ title, desc }) => (
+              <motion.article
+                key={title}
+                variants={card}
+                className="bg-white dark:bg-gray-900 rounded-3xl p-8 shadow-lg cursor-default hover:shadow-2xl transition-shadow"
+                tabIndex={0}
+                role="region"
+                aria-labelledby={`${title.toLowerCase()}-title`}
+              >
+                <h3
+                  id={`${title.toLowerCase()}-title`}
+                  className="text-2xl font-semibold text-blue-700 dark:text-cyan-400 mb-3"
+                >
+                  {title}
+                </h3>
+                <p className="text-gray-700 dark:text-gray-300 leading-relaxed">{desc}</p>
+              </motion.article>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Student Success Stories (Case Studies) */}
+      <section
+        className="py-20 bg-white dark:bg-gray-900"
+        aria-label="Student Success Stories"
+      >
+        <div className="max-w-7xl mx-auto px-6 text-center">
+          <h2 className="text-4xl font-extrabold text-gray-900 dark:text-white mb-12 tracking-tight relative inline-block">
+            Student Success Stories
             <motion.span
               layoutId="underline"
               className="block h-1 w-full rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 absolute -bottom-1 left-0"
@@ -226,77 +382,98 @@ export default function About() {
             />
           </h2>
 
-          {/* staggered container */}
+          <div className="max-w-5xl mx-auto grid md:grid-cols-3 gap-10 text-left">
+            {successStories.map(({ name, course, result, story }) => (
+              <motion.article
+                key={name}
+                className="bg-cyan-50 dark:bg-gray-800 rounded-3xl p-8 shadow-lg hover:shadow-2xl transition-shadow cursor-default"
+                tabIndex={0}
+                role="region"
+                aria-labelledby={`${name.toLowerCase().replace(/\s+/g, "-")}-name`}
+              >
+                <h3
+                  id={`${name.toLowerCase().replace(/\s+/g, "-")}-name`}
+                  className="text-2xl font-semibold text-blue-700 dark:text-cyan-400 mb-2"
+                >
+                  {name}
+                </h3>
+                <p className="italic text-blue-600 dark:text-cyan-500 mb-2 font-semibold">{course}</p>
+                <p className="font-semibold text-green-600 dark:text-green-400 mb-4">{result}</p>
+                <p className="text-gray-700 dark:text-gray-300 leading-relaxed">{story}</p>
+              </motion.article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Newsletter Signup Section */}
+      <NewsletterSignup />
+
+      {/* Teachers Section */}
+      <section
+        className="py-20 bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-gray-900 dark:to-gray-800"
+        aria-label="Meet Our Teachers"
+      >
+        <div className="max-w-7xl mx-auto px-6 text-center">
+          <h2 className="text-4xl font-extrabold text-gray-900 dark:text-white mb-12 tracking-tight relative inline-block">
+            Meet Our Teachers
+            <motion.span
+              layoutId="underline"
+              className="block h-1 w-full rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 absolute -bottom-1 left-0"
+              initial={{ width: 0 }}
+              animate={{ width: "100%" }}
+              transition={{ duration: 0.7, delay: 0.3 }}
+            />
+          </h2>
           <motion.div
-            className="grid gap-12 md:grid-cols-3"
+            className="grid gap-10 md:grid-cols-3 max-w-5xl mx-auto"
             variants={container}
             initial="hidden"
             whileInView="show"
             viewport={{ once: true }}
           >
             {teachers.map(({ name, role, desc, email, linkedin, phone }) => (
-              <motion.div
+              <motion.article
                 key={name}
+                className="bg-white dark:bg-gray-900 rounded-3xl p-8 shadow-lg hover:shadow-2xl transition-shadow cursor-default"
                 variants={card}
-                className="bg-white p-8 rounded-3xl shadow-lg hover:shadow-2xl transition-all hover:-translate-y-3 group cursor-pointer relative overflow-hidden"
-                whileHover={{ backgroundImage: "linear-gradient(135deg, #3b82f6, #06b6d4)" }}
-                style={{ backgroundSize: "400% 400%" }}
-                transition={{ duration: 0.6 }}
+                tabIndex={0}
+                aria-labelledby={`${name.toLowerCase().replace(/\s+/g, "-")}-name`}
+                role="region"
               >
-                <h3 className="text-xl font-bold text-blue-800 group-hover:text-white transition-colors">
+                <h3
+                  id={`${name.toLowerCase().replace(/\s+/g, "-")}-name`}
+                  className="text-2xl font-semibold text-blue-700 dark:text-cyan-400 mb-2"
+                >
                   {name}
                 </h3>
-                <p className="text-gray-700 text-sm group-hover:text-cyan-100 transition-colors mb-3">{role}</p>
-                <p className="text-gray-600 text-sm group-hover:text-cyan-100 transition-colors">{desc}</p>
+                <p className="italic text-gray-600 dark:text-gray-400 mb-4">{role}</p>
+                <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">{desc}</p>
 
-                <motion.div
-                  className="flex justify-center gap-8 mt-6 opacity-0 group-hover:opacity-100 transition-opacity"
-                  variants={{
-                    hidden: { opacity: 0 },
-                    show: { opacity: 1, transition: { staggerChildren: 0.15, delayChildren: 0.3 } },
-                  }}
-                >
-                  {[email, linkedin, phone].map((link, i) => {
-                    const Icon = i === 0 ? Mail : i === 1 ? Linkedin : Phone;
-                    const href =
-                      i === 0
-                        ? `mailto:${email}`
-                        : i === 1
-                        ? linkedin
-                        : `tel:${phone}`;
-                    const colorClass =
-                      i === 0
-                        ? "text-red-400 group-hover:text-white"
-                        : i === 1
-                        ? "text-blue-400 group-hover:text-white"
-                        : "text-green-400 group-hover:text-white";
-
-                    return (
-                      <motion.a
-                        key={i}
-                        href={href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        variants={iconVariants}
-                        className={`${colorClass} hover:scale-125 transition-transform`}
-                        aria-label={`${name} ${i === 0 ? "Email" : i === 1 ? "LinkedIn" : "Phone"}`}
-                        title={i === 0 ? "Email" : i === 1 ? "LinkedIn" : "Phone"}
-                      >
-                        <Icon size={24} />
-                      </motion.a>
-                    );
-                  })}
-                </motion.div>
-              </motion.div>
+                <div className="flex justify-between text-gray-600 dark:text-gray-400">
+                  <a href={`mailto:${email}`} aria-label={`Email ${name}`} className="hover:text-blue-600 dark:hover:text-cyan-400">
+                    <Mail size={22} />
+                  </a>
+                  <a href={linkedin} target="_blank" rel="noopener noreferrer" aria-label={`LinkedIn profile of ${name}`} className="hover:text-blue-600 dark:hover:text-cyan-400">
+                    <Linkedin size={22} />
+                  </a>
+                  <a href={`tel:${phone}`} aria-label={`Call ${name}`} className="hover:text-blue-600 dark:hover:text-cyan-400">
+                    <Phone size={22} />
+                  </a>
+                </div>
+              </motion.article>
             ))}
           </motion.div>
         </div>
       </section>
 
       {/* Testimonials Section */}
-      <section className="py-20 bg-gradient-to-b from-cyan-100 to-blue-100 dark:from-gray-800 dark:to-gray-900">
-        <div className="max-w-4xl mx-auto px-6 text-center relative">
-          <h2 className="text-4xl font-extrabold text-gray-900 dark:text-white mb-12 tracking-tight relative inline-block">
+      <section
+        className="py-20 bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-gray-900 dark:to-gray-800"
+        aria-label="Student Testimonials"
+      >
+        <div className="max-w-4xl mx-auto px-6 relative">
+          <h2 className="text-4xl font-extrabold text-gray-900 dark:text-white mb-12 text-center tracking-tight relative inline-block">
             What Our Students Say
             <motion.span
               layoutId="underline"
@@ -307,54 +484,63 @@ export default function About() {
             />
           </h2>
 
-          <motion.div
-            key={currentTestimonial}
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -30 }}
-            transition={{ duration: 0.6 }}
-            className="bg-white dark:bg-gray-800 p-10 rounded-2xl shadow-lg max-w-xl mx-auto"
-          >
-            <p className="text-gray-700 dark:text-gray-300 italic text-lg mb-6">
-              “{testimonials[currentTestimonial].feedback}”
-            </p>
-            <div className="flex justify-center items-center space-x-3 mb-4">
-              {[...Array(5)].map((_, i) => (
-                <Star
-                  key={i}
-                  size={20}
-                  className={
-                    i < testimonials[currentTestimonial].rating ? "text-yellow-400" : "text-gray-300 dark:text-gray-600"
-                  }
-                />
-              ))}
-            </div>
-            <h4 className="text-blue-700 dark:text-cyan-400 font-semibold">{testimonials[currentTestimonial].name}</h4>
+          <div className="relative">
+            <AnimatePresence mode="wait">
+              <motion.blockquote
+                key={currentTestimonial}
+                initial={{ opacity: 0, x: 60 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -60 }}
+                transition={{ duration: 0.6 }}
+                className="bg-white dark:bg-gray-900 rounded-3xl p-10 shadow-lg max-w-3xl mx-auto text-center"
+                tabIndex={0}
+                aria-live="polite"
+              >
+                <p className="text-xl italic text-gray-700 dark:text-gray-300 mb-6">
+                  "{testimonials[currentTestimonial].feedback}"
+                </p>
+                <p className="font-semibold text-blue-700 dark:text-cyan-400 mb-1">
+                  - {testimonials[currentTestimonial].name}
+                </p>
+                <div className="flex justify-center gap-1 text-yellow-400">
+                  {[...Array(5)].map((_, i) => (
+                    <Star
+                      key={i}
+                      className={i < testimonials[currentTestimonial].rating ? "fill-current" : "stroke-current"}
+                      size={20}
+                      aria-hidden="true"
+                    />
+                  ))}
+                </div>
+              </motion.blockquote>
+            </AnimatePresence>
 
-            {/* Navigation buttons */}
             <div className="flex justify-center gap-6 mt-8">
               <button
                 onClick={prevTestimonial}
-                aria-label="Previous Testimonial"
-                className="bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-full focus:outline-none focus:ring-4 focus:ring-blue-300"
+                aria-label="Previous testimonial"
+                className="p-3 rounded-full bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300"
               >
-                &#8592;
+                <ChevronDown size={24} />
               </button>
               <button
                 onClick={nextTestimonial}
-                aria-label="Next Testimonial"
-                className="bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-full focus:outline-none focus:ring-4 focus:ring-blue-300"
+                aria-label="Next testimonial"
+                className="p-3 rounded-full bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300"
               >
-                &#8594;
+                <ChevronUp size={24} />
               </button>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* FAQ Section */}
-      <section className="py-20 bg-white dark:bg-gray-900">
-        <div className="max-w-4xl mx-auto px-6">
+      <section
+        className="py-20 bg-white dark:bg-gray-900"
+        aria-label="Frequently Asked Questions"
+      >
+        <div className="max-w-5xl mx-auto px-6">
           <h2 className="text-4xl font-extrabold text-gray-900 dark:text-white mb-12 text-center tracking-tight relative inline-block">
             Frequently Asked Questions
             <motion.span
@@ -366,58 +552,53 @@ export default function About() {
             />
           </h2>
 
-          <div className="space-y-6">
-            {faqs.map(({ question, answer }, index) => (
-              <div
-                key={index}
-                className="border border-gray-300 dark:border-gray-700 rounded-lg p-5 cursor-pointer"
-                onClick={() => toggleFAQ(index)}
-              >
-                <div className="flex justify-between items-center">
-                  <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-100">{question}</h3>
-                  {openFAQIndex === index ? (
-                    <ChevronUp className="text-blue-600 dark:text-cyan-400" />
-                  ) : (
-                    <ChevronDown className="text-blue-600 dark:text-cyan-400" />
-                  )}
+          <div className="max-w-3xl mx-auto space-y-6">
+            {faqs.map(({ question, answer }, index) => {
+              const isOpen = openFAQIndex === index;
+              return (
+                <div
+                  key={question}
+                  className="bg-cyan-50 dark:bg-gray-800 rounded-3xl shadow-lg overflow-hidden"
+                >
+                  <button
+                    onClick={() => toggleFAQ(index)}
+                    aria-expanded={isOpen}
+                    aria-controls={`faq-answer-${index}`}
+                    id={`faq-question-${index}`}
+                    className="w-full flex justify-between items-center px-8 py-6 text-left text-xl font-semibold text-blue-700 dark:text-cyan-400 hover:bg-cyan-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-cyan-300 rounded-3xl"
+                  >
+                    {question}
+                    {isOpen ? (
+                      <ChevronUp aria-hidden="true" />
+                    ) : (
+                      <ChevronDown aria-hidden="true" />
+                    )}
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        key="content"
+                        id={`faq-answer-${index}`}
+                        role="region"
+                        aria-labelledby={`faq-question-${index}`}
+                        initial="collapsed"
+                        animate="open"
+                        exit="collapsed"
+                        variants={{
+                          open: { height: "auto", opacity: 1, marginTop: 8 },
+                          collapsed: { height: 0, opacity: 0, marginTop: 0 },
+                        }}
+                        transition={{ duration: 0.5, ease: "easeInOut" }}
+                        className="px-8 pb-6 text-gray-700 dark:text-gray-300 overflow-hidden"
+                      >
+                        <p>{answer}</p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
-                {openFAQIndex === index && (
-                  <p className="mt-4 text-gray-700 dark:text-gray-300">{answer}</p>
-                )}
-              </div>
-            ))}
+              );
+            })}
           </div>
-        </div>
-      </section>
-
-      {/* Newsletter CTA Section */}
-      <section className="py-16 bg-blue-600">
-        <div className="max-w-4xl mx-auto px-6 text-center text-white">
-          <h3 className="text-3xl font-bold mb-4">Stay Updated!</h3>
-          <p className="mb-8 max-w-2xl mx-auto">
-            Subscribe to our newsletter for the latest courses, tips, and offers from EMC Coaching Centre.
-          </p>
-          <form
-            className="flex flex-col sm:flex-row justify-center gap-4 max-w-md mx-auto"
-            onSubmit={(e) => {
-              e.preventDefault();
-              alert("Subscribed! Thank you.");
-            }}
-          >
-            <input
-              type="email"
-              required
-              placeholder="Enter your email"
-              className="px-4 py-3 rounded-lg text-gray-900 focus:outline-none"
-              aria-label="Email address"
-            />
-            <button
-              type="submit"
-              className="bg-cyan-400 hover:bg-cyan-500 text-blue-900 font-semibold px-6 py-3 rounded-lg transition"
-            >
-              Subscribe
-            </button>
-          </form>
         </div>
       </section>
     </>

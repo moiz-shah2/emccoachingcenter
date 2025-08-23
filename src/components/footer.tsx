@@ -12,32 +12,43 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="bg-gradient-to-r from-blue-950 via-indigo-900 to-blue-800 text-gray-200 border-t border-blue-700/40">
-      <div className="container mx-auto px-6 md:px-12 lg:px-20 py-8 flex flex-col md:flex-row justify-between items-center space-y-6 md:space-y-0">
+    <footer className="bg-gradient-to-r from-blue-900 via-indigo-900 to-blue-800 text-gray-100 border-t border-blue-700/50 shadow-lg">
+      <div className="container mx-auto px-6 md:px-12 lg:px-20 py-12 flex flex-col md:flex-row justify-between items-center gap-8 md:gap-0">
         
         {/* Logo */}
-        <Link href="/" className="flex items-center space-x-2">
-          <img src="/logo.png" alt="EMC Logo" className="h-10 w-auto drop-shadow-md" />
-          <span className="font-extrabold text-xl text-cyan-300 tracking-tight">
+        <Link
+          href="/"
+          className="flex items-center space-x-4 focus:outline-none focus:ring-4 focus:ring-cyan-400 rounded-lg"
+          aria-label="Go to home page"
+        >
+          <img
+            src="/logo.png"
+            alt="EMC Logo"
+            className="h-14 w-auto drop-shadow-xl transition-transform duration-500 ease-in-out hover:scale-125 hover:rotate-3"
+            loading="lazy"
+          />
+          <span className="font-extrabold text-3xl text-cyan-400 tracking-wide select-none drop-shadow-md">
             EMC Coaching
           </span>
         </Link>
 
-        {/* Footer Links */}
-        <div className="flex flex-col md:flex-row items-center space-y-2 md:space-y-0 md:space-x-6 font-medium">
+        {/* Navigation */}
+        <nav aria-label="Footer navigation" className="flex flex-wrap justify-center md:justify-start gap-8 font-semibold text-gray-300">
           {links.map((link) => (
             <Link
               key={link.name}
               href={link.href}
-              className="hover:text-cyan-300 transition"
+              className="relative group px-4 py-2 rounded-md text-lg hover:text-cyan-400 transition-colors duration-300"
             >
               {link.name}
+              {/* Animated underline */}
+              <span className="absolute left-0 bottom-0 w-0 group-hover:w-full h-1 bg-cyan-400 rounded transition-all duration-300"></span>
             </Link>
           ))}
-        </div>
+        </nav>
 
         {/* Copyright */}
-        <p className="text-sm text-gray-400">
+        <p className="text-sm text-gray-400 select-none text-center md:text-right max-w-xs">
           &copy; {new Date().getFullYear()} EMC Coaching. All rights reserved.
         </p>
       </div>
